@@ -128,25 +128,27 @@ def construct_knn_graph(sim_matrix):
 
 if __name__ == '__main__':
 
-    "k-mer feature"
-    # lncRNA_mer()
+    # 1) 计算 k-mer 特征
+    print("Computing lncRNA k-mer features ...")
+    lncRNA_mer()
+    print("Computing miRNA k-mer features ...")
     miRNA_mer()
 
-    "construct knn graph"
-    # lncRNA attribute graph
-    # lnc_features = np.loadtxt('dataset1/lncRNA_mer_feature.txt')
-    # lnc_seq_sim = cosine_similarity(lnc_features)
-    # lnc_att_graph = construct_knn_graph(lnc_seq_sim)
-    # np.savetxt("dataset1/lnc_att_graph.txt", lnc_att_graph, fmt="%d")
+    # 2) 构建属性图（kNN 图）
+    print("Constructing lncRNA attribute graph ...")
+    lnc_features = np.loadtxt('dataset1/lncRNA_mer_feature.txt')
+    lnc_seq_sim = cosine_similarity(lnc_features)
+    lnc_att_graph = construct_knn_graph(lnc_seq_sim)
+    np.savetxt("dataset1/lnc_att_graph.txt", lnc_att_graph, fmt="%d")
 
-    # miRNA attribute graph
-    # mi_features = np.loadtxt('dataset1/miRNA_mer_feature.txt')
-    # mi_seq_sim = cosine_similarity(mi_features)
-    # mi_att_graph = construct_knn_graph(mi_seq_sim)
-    # np.savetxt("dataset1/mi_att_graph.txt",mi_att_graph,fmt="%d")
+    print("Constructing miRNA attribute graph ...")
+    mi_features = np.loadtxt('dataset1/miRNA_mer_feature.txt')
+    mi_seq_sim = cosine_similarity(mi_features)
+    mi_att_graph = construct_knn_graph(mi_seq_sim)
+    np.savetxt("dataset1/mi_att_graph.txt", mi_att_graph, fmt="%d")
 
-    # disease attribute graph
-    # dis_sim_matrix = np.loadtxt("dataset1/dis_sem_sim.txt")
-    # dis_att_graph = construct_knn_graph(dis_sim_matrix)
-    # np.savetxt("dataset1/dis_att_graph.txt",dis_att_graph,fmt="%d")
+    print("Constructing disease attribute graph ...")
+    dis_sim_matrix = np.loadtxt("dataset1/dis_sem_sim.txt")
+    dis_att_graph = construct_knn_graph(dis_sim_matrix)
+    np.savetxt("dataset1/dis_att_graph.txt", dis_att_graph, fmt="%d")
 

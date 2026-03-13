@@ -40,9 +40,13 @@ def train_model( data_s, data_f, train_loader, test_loader, args):
         y_pred_train = []
         y_label_train = []
 
-        lbl_1 = torch.ones(997 * 2)  # dataset1: 997, dataset2: 1071
-        lbl_2 = torch.zeros(997 * 2)
-        lbl = torch.cat((lbl_1, lbl_2)).cuda()
+        # Discriminator output: cat(sc_1, sc_2, sc_3, sc_4) -> 4 * num_nodes; 前两个为正样本标签1，后两个为负样本标签0
+        n_nodes = data_s.x.shape[0]
+        lbl_1 = torch.ones(n_nodes)
+        lbl_2 = torch.zeros(n_nodes)
+        lbl = torch.cat((lbl_1, lbl_1, lbl_2, lbl_2))
+        if args.cuda:
+            lbl = lbl.cuda()
         # all_loss = 0
 
         for i, (label, inp) in enumerate(train_loader):
@@ -100,9 +104,12 @@ def test(model, loader, data_s, data_f, args):
     loss_fct = torch.nn.BCEWithLogitsLoss()
     loss_node = torch.nn.BCELoss()
 
-    lbl_1 = torch.ones(997 * 2)
-    lbl_2 = torch.zeros(997 * 2)
-    lbl = torch.cat((lbl_1, lbl_2)).cuda()
+    n_nodes = data_s.x.shape[0]
+    lbl_1 = torch.ones(n_nodes)
+    lbl_2 = torch.zeros(n_nodes)
+    lbl = torch.cat((lbl_1, lbl_1, lbl_2, lbl_2))
+    if args.cuda:
+        lbl = lbl.cuda()
 
     inp_id0 = []
     inp_id1 = []

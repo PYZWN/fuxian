@@ -15,6 +15,7 @@ The code for paper Self-supervised contrastive learning on attribute and topolog
   * `parms_setting.py`contains hyperparmeters;
   * `utils.py` contains preprocessing function of the data;
   * `data_preprocess.py` contains the preprocess of data;
+  * `preprocess_gclmtp_for_ssclmd.py` preprocesses GCLMTP data (GIP + kNN) for use with SSCLMD;
   * `layer.py` contains SSCLMD's model layer;
   * `train.py` contains training and testing code;
   * `main.py` runs SSCLMD;
@@ -32,8 +33,16 @@ Here we provide a example to predict the lncRNA-disease association scores on da
 2. Run data_preparation.py and calculating_similarity.py to obtain lncRNA/miRNA/disease attribute graph and intra_edge of topology graph 
 3. Run main.py (in file-- dataset1/LDA.edgelist, neg_sample-- dataset1/non_LDA.edgelist, task_type--LDAl)
 
-## 4. Reminder
+## 4. Using GCLMTP data
+To train SSCLMD with GCLMTP datasets, use `--data_source gclmtp_d1` or `gclmtp_d2`. By default the code uses GCLMTP's existing fusion similarity matrices as both topology and attribute graphs. To apply **SSCLMD-style preprocessing** (GIP similarity + threshold for topology, kNN from fusion for attribute graph), run once:
+```bash
+cd code
+python preprocess_gclmtp_for_ssclmd.py --dataset 1   # and/or --dataset 2
+```
+Then run `main.py` with `--data_source gclmtp_d1` (or `gclmtp_d2`). The loader will use the generated `one_hot_*_sim_*.txt` and `*_att_graph.txt` when present.
+
+## 5. Reminder
 It is recommended that you save the training and test sets for each fold and then calculate the lncRNA/miRNA/disease functional similarity. Then continue with subsequent calculations, which will speed up the calculation.
 
-## 5. Contacts
+## 6. Contacts
 If you have any questions, please email Nan Sheng (shengnan@jlu.edu.cn)

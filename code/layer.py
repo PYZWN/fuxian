@@ -137,28 +137,29 @@ class SSCLMD(nn.Module):
         # emb = self.attention(h1, h2, h_com)
         # emb = h1 + h2 + h_com
 
+        n_lnc = getattr(args, 'n_lnc', 386)
+        n_dis = getattr(args, 'n_dis', 316)
+        n_mi = getattr(args, 'n_mi', 0)
+        n_mi_start = n_lnc + n_dis
+        n_nodes = emb.shape[0]
+        # 限制索引在有效范围内，避免 CUDA index out of bounds
         if args.task_type == 'LDA':
-            # dataset1
-            entity1 = emb[idx[0]]
-            entity2 = emb[idx[1] + 386]
-
-            # dataset2
-            # entity1 = emb[idx[0]]
-            # entity2 = emb[idx[1] + 230]
-
-        if args.task_type == 'MDA':
-
-            entity1 = emb[idx[0] + 702]
-            entity2 = emb[idx[1] + 386]
-
-            # # dataset2
-            # entity1 = emb[idx[0] + 635]
-            # entity2 = emb[idx[1] + 230]
-
-        if args.task_type == 'LMI':
-
-            entity1 = emb[idx[0]]
-            entity2 = emb[idx[1] + 702]
+            e1 = idx[0].clamp(0, n_lnc - 1)
+            e2 = (idx[1].clamp(0, n_dis - 1) + n_lnc).clamp(0, n_nodes - 1)
+            entity1 = emb[e1]
+            entity2 = emb[e2]
+        elif args.task_type == 'MDA':
+            e1 = (idx[0].clamp(0, n_mi - 1) + n_mi_start).clamp(0, n_nodes - 1)
+            e2 = (idx[1].clamp(0, n_dis - 1) + n_lnc).clamp(0, n_nodes - 1)
+            entity1 = emb[e1]
+            entity2 = emb[e2]
+        elif args.task_type == 'LMI':
+            e1 = idx[0].clamp(0, n_lnc - 1)
+            e2 = (idx[1].clamp(0, n_mi - 1) + n_mi_start).clamp(0, n_nodes - 1)
+            entity1 = emb[e1]
+            entity2 = emb[e2]
+        else:
+            raise ValueError(f"Unsupported task_type: {args.task_type}")
 
         # multi-relationship modelling decoder
         add = entity1 + entity2

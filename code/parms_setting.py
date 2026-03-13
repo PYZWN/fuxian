@@ -1,4 +1,5 @@
 import argparse
+import os
 
 "For dataset 1 and dataset 2 parameter are different, you can modify according to your own needs"
 
@@ -15,14 +16,32 @@ def settings():
     parser.add_argument('--workers', type=int, default=0,
                         help='Number of parallel workers. Default is 0.')
 
-    parser.add_argument('--in_file', default="dataset1/LDA.edgelist",        # read positive data
-                        help='Path to data fold. e.g., data/LDA.edgelist')
+    # 数据路径：默认相对于当前文件所在目录的上一级 data/
+    _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    _DATA_DIR = os.path.join(_BASE_DIR, "..", "data")
 
-    parser.add_argument('--neg_sample', default="dataset1/no_LDA.edgelist",  # read negative data
-                        help='Path to data fold. e.g., data/LDA.edgelist')
+    parser.add_argument('--in_file', default=os.path.join(_DATA_DIR, "dataset1", "LDA.edgelist"),        # read positive data
+                        help='Path to positive samples file, e.g., ../data/dataset1/LDA.edgelist')
+
+    parser.add_argument('--neg_sample', default=os.path.join(_DATA_DIR, "dataset1", "no_LDA.edgelist"),  # read negative data
+                        help='Path to negative samples file, e.g., ../data/dataset1/no_LDA.edgelist')
 
     parser.add_argument('--task_type', default="LDA", choices=['LDA', 'MDA','LMI'],  # task type
                         help='Initial prediction task type. Default is LDA.')
+
+    parser.add_argument(
+        '--data_source',
+        default='ssclmd_d1',
+        choices=['ssclmd_d1', 'ssclmd_d2', 'gclmtp_d1', 'gclmtp_d2'],
+        help=(
+            "Dataset source configuration. "
+            "'ssclmd_d1' / 'ssclmd_d2' use SSCLMD's own dataset1/dataset2 under ../data, "
+            "'gclmtp_d1' / 'gclmtp_d2' use dataset1/dataset2 from the sibling GCLMTP project."
+        )
+    )
+
+    parser.add_argument('--cv_strategy', default="cv2", choices=['cv1', 'cv2'],
+                        help='Cross-validation strategy: cv1 (test includes all negatives) or cv2 (balanced folds).')
 
     # Training settings
     parser.add_argument('--lr', type=float, default=5e-4,

@@ -1,0 +1,30 @@
+# 数据与压缩包（不提交）
+data/
+*.rar
+*.zip
+
+# 文档/表格（不提交，仅保留 README）
+*.xlsx
+*.docx
+*.doc
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# 环境与 IDE
+.env
+.venv/
+venv/
+.idea/
+.vscode/
+*.swp
+*.swo
